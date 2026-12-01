@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Consultas</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/estilo.css') }}">
+</head>
+
+<body>
+
+<div class="inicio-shell">
+
+    <aside class="inicio-sidebar">
+
+        <div class="inicio-marca">
+            Sistema de Clínica
+        </div>
+
+        <nav class="inicio-menu">{% if session.get('rol')=='Administrador' %}{% include 'menu_admin.html' %}{% else %}
+
+            <a href="/">
+                Inicio
+            </a>
+
+            <a href="/pacientes">
+                Pacientes
+            </a>
+
+            <a href="/citas">
+                Citas
+            </a>
+
+            <a class="activo" href="/consultas">
+                Consultas
+            </a>
+
+            <a href="/reportes">
+                Reportes
+            </a>
+
+        {% endif %}</nav>
+
+        <div class="inicio-sidebar-pie">
+            Rol: {{ session['rol'] }}
+        </div>
+
+    </aside>
+
+
+    <div class="inicio-principal">
+
+        <header class="inicio-topbar">
+
+            <div>
+                Consultas
+            </div>
+
+            <div class="inicio-usuario">
+
+                <div>
+                    <strong>{{ session['nombre_usuario'] }}</strong>
+                    <span>{{ session['rol'] }}</span>
+                </div>
+
+                <form method="POST" action="/logout"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit">Cerrar sesión</button></form>
+
+            </div>
+
+        </header>
+
+
+        <main class="inicio-contenido">
+
+            <div class="pagina-encabezado">
+
+                <div>
+                    <h1>Consultas</h1>
+                    <p>Consultas médicas registradas en el sistema.</p>
+                </div>
+
+                <a class="pagina-boton" href="/insertar_consulta">
+                    Registrar consulta
+                </a>
+
+            </div>
+
+
+            <div class="tabla-contenedor">
+
+                <table class="tabla-sistema">
+
+                    <thead>
+
+                        <tr>
+                            <th>ID</th>
+                            <th>Paciente</th>
+                            <th>Médico</th>
+                            <th>Fecha</th>
+                            <th>Hora</th>
+                            <th>Motivo</th>
+                            <th>Estatus</th>
+                            <th>Acciones</th>
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for consulta in consultas %}
+
+                        <tr>
+
+                            <td>{{ consulta[0] }}</td>
+
+                            <td>
+                                {{ consulta[6] }} {{ consulta[7] }}
+                            </td>
+
+                            <td>
+                                {{ consulta[8] }} {{ consulta[9] }}
+                            </td>
+
+                            <td>{{ consulta[1] }}</td>
+
+                            <td>
+                                {{ consulta[2] }} - {{ consulta[3] }}
+                            </td>
+
+                            <td>{{ consulta[4] }}</td>
+
+                            <td>{{ consulta[5] }}</td>
+
+                            <td class="acciones"><a href="/consulta/{{ consulta[0] }}/clinica">Expediente / SOAP</a>
+
+                                {% if consulta[5] == 'EN_PROCESO' %}
+
+                                <a class="boton-editar"
+                                   href="/editar_consulta/{{ consulta[0] }}">
+                                    Editar
+                                </a>
+
+                                <form action="/borrar_consulta/{{ consulta[0] }}"
+                                      method="POST">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                                    <button class="boton-eliminar"
+                                            type="submit">
+                                        Cancelar
+                                    </button>
+
+                                </form>
+
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </main>
+
+    </div>
+
+</div>
+
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+
+<script src="{{ url_for('static', filename='js/validaciones_inline.js') }}" defer></script>
+</body>
+
+</html>

@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Agendar cita</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/estilo.css') }}">
+</head>
+
+<body>
+
+<div class="inicio-shell">
+
+    <aside class="inicio-sidebar">
+
+        <div class="inicio-marca">
+            Sistema de Clínica
+        </div>
+
+        <nav class="inicio-menu">{% if session.get('rol')=='Secretaria' %}{% include 'menu_secretaria.html' %}{% else %}{% if session.get('rol')=='Administrador' %}{% include 'menu_admin.html' %}{% else %}
+
+            <a href="/">
+                Inicio
+            </a>
+
+            <a href="/pacientes">
+                Pacientes
+            </a>
+
+            <a href="/insertar">
+                Registrar paciente
+            </a>
+
+            <a href="/citas">
+                Citas
+            </a>
+
+            <a class="activo" href="/insertar_cita">
+                Agendar cita
+            </a>
+
+        {% endif %}{% endif %}</nav>
+
+        <div class="inicio-sidebar-pie">
+            Rol: {{ session['rol'] }}
+        </div>
+
+    </aside>
+
+
+    <div class="inicio-principal">
+
+        <header class="inicio-topbar">
+
+            <div>
+                Agendar cita
+            </div>
+
+            <div class="inicio-usuario">
+
+                <div>
+                    <strong>{{ session['nombre_usuario'] }}</strong>
+                    <span>{{ session['rol'] }}</span>
+                </div>
+
+                <form method="POST" action="/logout"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit">Cerrar sesión</button></form>
+
+            </div>
+
+        </header>
+
+
+        <main class="inicio-contenido">
+<a class="secretaria-regresar" href="/citas">
+    ← Regresar a citas
+</a>
+
+
+            <div class="pagina-encabezado">
+
+                <div>
+                    <h1>Agendar cita</h1>
+                    <p>Registra una nueva cita para un paciente.</p>
+                </div>
+
+            </div>
+
+
+            <div class="formulario-contenedor">
+
+                <form action="/registra_cita" method="POST">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                    <div class="formulario-grid">
+
+                        <div>
+                            <label>Paciente</label>
+
+                            <select name="id_paciente" required>
+
+                                <option value="">
+                                    Selecciona un paciente
+                                </option>
+
+                                {% for paciente in pacientes %}
+
+                                <option value="{{ paciente[0] }}">
+                                    {{ paciente[1] }} {{ paciente[2] }}
+                                </option>
+
+                                {% endfor %}
+
+                            </select>
+
+                        </div>
+
+
+                        <div>
+                            <label>Médico</label>
+
+                            <select name="id_medico" required>
+
+                                <option value="">
+                                    Selecciona un médico
+                                </option>
+
+                                {% for medico in medicos %}
+
+                                <option value="{{ medico[0] }}">
+                                    {{ medico[1] }} {{ medico[2] }}
+                                </option>
+
+                                {% endfor %}
+
+                            </select>
+
+                        </div>
+
+
+                        <div>
+                            <label>Fecha</label>
+                            <input type="date"
+                                   name="fecha_cita"
+                                   required>
+                        </div>
+
+
+                        <div>
+                            <label>Hora de inicio</label>
+                            <input type="time"
+                                   name="hora_inicio"
+                                   required>
+                        </div>
+
+
+                        <div>
+                            <label>Hora de fin</label>
+                            <input type="time"
+                                   name="hora_fin"
+                                   required>
+                        </div>
+
+
+                        <div>
+                            <label>Motivo</label>
+                            <input type="text"
+                                   name="motivo">
+                        </div>
+
+                    </div>
+
+
+                    <div class="formulario-acciones">
+
+                        <a href="/citas"
+                           class="boton-cancelar">
+                            Cancelar
+                        </a>
+
+                        <button type="submit"
+                                class="pagina-boton">
+                            Guardar cita
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </main>
+
+    </div>
+
+</div>
+
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+
+<script src="{{ url_for('static', filename='js/validaciones_inline.js') }}" defer></script>
+</body>
+
+</html>

@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Editar paciente</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/estilo.css') }}">
+</head>
+
+<body>
+
+<div class="inicio-shell">
+
+    <aside class="inicio-sidebar">
+
+        <div class="inicio-marca">
+            Sistema de Clínica
+        </div>
+
+        <nav class="inicio-menu">{% if session.get('rol')=='Secretaria' %}{% include 'menu_secretaria.html' %}{% else %}{% if session.get('rol')=='Administrador' %}{% include 'menu_admin.html' %}{% else %}
+
+            <a href="/">
+                Inicio
+            </a>
+
+            <a href="/pacientes">
+                Pacientes
+            </a>
+
+            <a class="activo" href="#">
+                Editar paciente
+            </a>
+
+            <a href="/citas">
+                Citas
+            </a>
+
+            <a href="/insertar_cita">
+                Agendar cita
+            </a>
+
+        {% endif %}{% endif %}</nav>
+
+        <div class="inicio-sidebar-pie">
+            Rol: {{ session['rol'] }}
+        </div>
+
+    </aside>
+
+
+    <div class="inicio-principal">
+
+        <header class="inicio-topbar">
+
+            <div>
+                Editar paciente
+            </div>
+
+            <div class="inicio-usuario">
+
+                <div>
+                    <strong>{{ session['nombre_usuario'] }}</strong>
+                    <span>{{ session['rol'] }}</span>
+                </div>
+
+                <form method="POST" action="/logout"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit">Cerrar sesión</button></form>
+
+            </div>
+
+        </header>
+
+
+        <main class="inicio-contenido">
+<a class="secretaria-regresar" href="/pacientes">
+    ← Regresar a pacientes
+</a>
+
+
+            <div class="pagina-encabezado">
+
+                <div>
+                    <h1>Editar paciente</h1>
+                    <p>Modifica la información del paciente.</p>
+                </div>
+
+            </div>
+
+
+            <div class="formulario-contenedor">
+
+                <form action="/actualizar" method="POST">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                    <input type="hidden"
+                           name="id_paciente"
+                           value="{{ paciente[0] }}">
+
+                    <div class="formulario-grid">
+
+                        <div>
+                            <label>Nombres</label>
+                            <input type="text"
+                                   name="nombres"
+                                   value="{{ paciente[1] }}"
+                                   required>
+                        </div>
+
+                        <div>
+                            <label>Apellido paterno</label>
+                            <input type="text"
+                                   name="apellido_paterno"
+                                   value="{{ paciente[2] }}"
+                                   required>
+                        </div>
+
+                        <div>
+                            <label>Apellido materno</label>
+                            <input type="text"
+                                   name="apellido_materno"
+                                   value="{{ paciente[3] }}">
+                        </div>
+
+                        <div>
+                            <label>Fecha de nacimiento</label>
+                            <input type="date"
+                                   id="fecha_nacimiento"
+                                   name="fecha_nacimiento"
+                                   value="{{ paciente[4] }}"
+                                   required>
+                        </div>
+
+                        <div>
+                            <label>Género</label>
+
+                            <select name="genero" required>
+
+                                <option value="M"
+                                    {% if paciente[5] == 'M' %}selected{% endif %}>
+                                    M
+                                </option>
+
+                                <option value="F"
+                                    {% if paciente[5] == 'F' %}selected{% endif %}>
+                                    F
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                        <div>
+                            <label>Teléfono</label>
+                            <input type="text"
+                                   id="telefono"
+                                   name="telefono"
+                                   value="{{ paciente[6] }}"
+                                   required>
+                        </div>
+
+                        <div>
+                            <label>Correo</label>
+                            <input type="email"
+                                   name="correo"
+                                   value="{{ paciente[7] if paciente[7] else '' }}">
+                        </div>
+
+                        <div>
+                            <label>CURP</label>
+                            <input type="text"
+                                   id="curp"
+                                   name="curp"
+                                   maxlength="18"
+                                   value="{{ paciente[8] }}"
+                                   required>
+                        </div>
+
+                    </div>
+
+
+                    <div class="formulario-acciones">
+
+                        <a href="/pacientes"
+                           class="boton-cancelar">
+                            Cancelar
+                        </a>
+
+                        <button type="submit"
+                                class="pagina-boton">
+                            Guardar cambios
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </main>
+
+    </div>
+
+</div>
+
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+
+<script src="{{ url_for('static', filename='js/validaciones_inline.js') }}" defer></script>
+</body>
+
+</html>

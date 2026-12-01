@@ -1,0 +1,356 @@
+{% extends 'base_modulo.html' %}
+{% block contenido %}
+
+<style>
+main.container:has(.nursing-page) {
+    width: 95%;
+    max-width: 1450px;
+    margin: 30px auto;
+}
+
+.nursing-page {
+    font-family: Arial, sans-serif;
+    color: #19232f;
+}
+
+.nursing-header {
+    margin-bottom: 26px;
+}
+
+.nursing-header h1 {
+    font-size: 30px;
+    margin-bottom: 8px;
+}
+
+.nursing-header p {
+    color: #64748b;
+}
+
+.nursing-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    margin-bottom: 28px;
+}
+
+.nursing-stat {
+    background: white;
+    border: 1px solid #dce3ea;
+    border-radius: 12px;
+    padding: 22px;
+    border-left: 5px solid #106b5d;
+}
+
+.nursing-stat.pending {
+    border-left-color: #d97706;
+}
+
+.nursing-stat.complete {
+    border-left-color: #16a34a;
+}
+
+.nursing-stat small {
+    color: #64748b;
+    font-size: 14px;
+}
+
+.nursing-stat strong {
+    display: block;
+    font-size: 32px;
+    margin-top: 10px;
+}
+
+.nursing-panel {
+    background: white;
+    border: 1px solid #dce3ea;
+    border-radius: 12px;
+    padding: 22px;
+}
+
+.nursing-filters {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+
+.nursing-filters input,
+.nursing-filters select {
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    background: white;
+    font-size: 14px;
+}
+
+.nursing-filters input {
+    flex: 1;
+    min-width: 200px;
+}
+
+.nursing-table-wrap {
+    overflow-x: auto;
+}
+
+.nursing-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.nursing-table th {
+    background: #edf2f6;
+    color: #334155;
+    text-align: left;
+    padding: 15px 12px;
+    white-space: nowrap;
+}
+
+.nursing-table td {
+    padding: 16px 12px;
+    border-bottom: 1px solid #e2e8f0;
+    vertical-align: middle;
+}
+
+.nursing-table tbody tr:hover {
+    background: #f8fafc;
+}
+
+.nursing-patient {
+    font-weight: bold;
+}
+
+.nursing-secondary {
+    display: block;
+    color: #64748b;
+    font-size: 12px;
+    margin-top: 5px;
+}
+
+.nursing-status {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: bold;
+    white-space: nowrap;
+    background: #e2e8f0;
+    color: #475569;
+}
+
+.nursing-status.EN_PROCESO {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.nursing-status.COMPLETADA {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.nursing-status.CANCELADA {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.nursing-button {
+    display: inline-block;
+    background: #106b5d;
+    color: white !important;
+    padding: 10px 14px;
+    border-radius: 7px;
+    text-decoration: none;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.nursing-button:hover {
+    background: #084c42;
+}
+
+.nursing-button.readonly {
+    background: #475569;
+}
+
+.nursing-empty {
+    text-align: center;
+    padding: 35px;
+    color: #64748b;
+}
+
+@media(max-width: 700px) {
+    .nursing-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .nursing-panel {
+        padding: 12px;
+    }
+}
+</style>
+
+<div class="nursing-page">
+
+    <div class="nursing-header">
+        <h1>Consultas asignadas</h1>
+        <p>Gestiona la atención y los signos vitales de tus pacientes.</p>
+    </div>
+
+    <div class="nursing-stats">
+        <div class="nursing-stat">
+            <small>Total de consultas</small>
+            <strong>{{ total }}</strong>
+        </div>
+
+        <div class="nursing-stat pending">
+            <small>En proceso</small>
+            <strong>{{ pendientes }}</strong>
+        </div>
+
+        <div class="nursing-stat complete">
+            <small>Completadas</small>
+            <strong>{{ completadas }}</strong>
+        </div>
+    </div>
+
+    <div class="nursing-panel">
+
+        <div class="nursing-filters">
+            <input id="buscarConsulta"
+                   type="search"
+                   placeholder="Buscar paciente, médico o consulta...">
+
+            <select id="filtroEstado">
+                <option value="">Todos los estatus</option>
+                <option value="EN_PROCESO">En proceso</option>
+                <option value="COMPLETADA">Completadas</option>
+                <option value="CANCELADA">Canceladas</option>
+            </select>
+        </div>
+
+        <div class="nursing-table-wrap">
+            <table class="nursing-table">
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Paciente</th>
+                        <th>Médico responsable</th>
+                        <th>Fecha y hora de cita</th>
+                        <th>Motivo</th>
+                        <th>Estatus</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+
+                <tbody id="tablaConsultas">
+
+                    {% for c in consultas %}
+
+                    <tr data-estado="{{ c[7] }}">
+
+                        <td>#{{ c[0] }}</td>
+
+                        <td class="nursing-patient">
+                            {{ c[1] }}
+                        </td>
+
+                        <td>{{ c[2] }}</td>
+
+                        <td>
+                            {{ c[3].strftime('%d/%m/%Y') if c[3] else '—' }}
+
+                            <span class="nursing-secondary">
+                                {{ c[4] }} - {{ c[5] }}
+                            </span>
+                        </td>
+
+                        <td>{{ c[6] or 'Sin motivo' }}</td>
+
+                        <td>
+                            <span class="nursing-status {{ c[7] }}">
+                                {{ c[7]|replace('_',' ') }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <a class="nursing-button {% if c[7]!='EN_PROCESO' %}readonly{% endif %}"
+                               href="/consulta/{{ c[0] }}/clinica">
+
+                                {% if c[7]=='EN_PROCESO' %}
+                                    Signos vitales
+                                {% else %}
+                                    Consultar
+                                {% endif %}
+
+                            </a>
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="7" class="nursing-empty">
+                            No tienes consultas asignadas.
+                            Solicita una asignación al médico o administrador.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+            <p id="sinResultados"
+               class="nursing-empty"
+               style="display:none">
+                No se encontraron consultas con esos filtros.
+            </p>
+        </div>
+
+    </div>
+</div>
+
+<script>
+const buscador = document.getElementById('buscarConsulta');
+const filtro = document.getElementById('filtroEstado');
+const filas = document.querySelectorAll(
+    '#tablaConsultas tr[data-estado]'
+);
+
+function normalizar(texto) {
+    return texto.toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '');
+}
+
+function filtrarConsultas() {
+    const texto = normalizar(buscador.value.trim());
+    const estado = filtro.value;
+    let visibles = 0;
+
+    filas.forEach(fila => {
+        const coincideTexto =
+            normalizar(fila.textContent).includes(texto);
+
+        const coincideEstado =
+            !estado || fila.dataset.estado === estado;
+
+        const mostrar = coincideTexto && coincideEstado;
+
+        fila.style.display = mostrar ? '' : 'none';
+
+        if (mostrar) visibles++;
+    });
+
+    document.getElementById('sinResultados').style.display =
+        filas.length > 0 && visibles === 0 ? 'block' : 'none';
+}
+
+buscador.addEventListener('input', filtrarConsultas);
+filtro.addEventListener('change', filtrarConsultas);
+</script>
+
+{% endblock %}

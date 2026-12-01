@@ -1,0 +1,1 @@
+{% extends 'base_modulo.html' %}{% block contenido %}<h1>Auditoría · últimos 200 eventos</h1><div class="tabla-contenedor"><table><tr><th>Fecha</th><th>Usuario</th><th>Acción</th><th>Tabla</th><th>Registro</th></tr>{% for r in rows %}<tr>{% for v in r %}<td>{{ v }}</td>{% endfor %}</tr>{% endfor %}</table></div>{% endblock %}

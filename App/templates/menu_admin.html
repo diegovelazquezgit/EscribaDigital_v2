@@ -1,0 +1,36 @@
+
+{% set ruta = request.path %}
+{% set area = request.args.get('area','seguridad') %}
+{% set tabla_actual = ruta.split('/')[2] if ruta.startswith('/gestion/') else '' %}
+
+{% set seguridad = ['usuarios','roles','permisos','usuario_roles','rol_permisos'] %}
+{% set personal = ['secretarios','enfermeria','horario_medicos','asignaciones_enfermeria'] %}
+{% set catalogos = ['especialidades','cie10','alergias','medicamentos'] %}
+
+<a href="/" class="{{ 'activo' if ruta=='/' else '' }}">
+    Inicio
+</a>
+
+<a href="/tablero" class="{{ 'activo' if ruta=='/tablero' else '' }}">
+    Tablero ejecutivo
+</a>
+
+<a href="/modulos?area=seguridad"
+   class="{{ 'activo' if (ruta=='/modulos' and area=='seguridad') or tabla_actual in seguridad else '' }}">
+    Usuarios y seguridad
+</a>
+
+<a href="/modulos?area=personal"
+   class="{{ 'activo' if (ruta=='/modulos' and area=='personal') or tabla_actual in personal or 'medico' in ruta else '' }}">
+    Personal de la clínica
+</a>
+
+<a href="/modulos?area=catalogos"
+   class="{{ 'activo' if (ruta=='/modulos' and area=='catalogos') or tabla_actual in catalogos else '' }}">
+    Catálogos clínicos
+</a>
+
+<a href="/auditoria"
+   class="{{ 'activo' if ruta=='/auditoria' else '' }}">
+    Auditoría
+</a>

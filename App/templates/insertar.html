@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Registrar paciente</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/estilo.css') }}">
+</head>
+
+<body>
+
+<div class="inicio-shell">
+
+    <aside class="inicio-sidebar">
+
+        <div class="inicio-marca">
+            Sistema de Clínica
+        </div>
+
+        <nav class="inicio-menu">{% if session.get('rol')=='Secretaria' %}{% include 'menu_secretaria.html' %}{% else %}{% if session.get('rol')=='Administrador' %}{% include 'menu_admin.html' %}{% else %}
+
+            <a href="/">
+                Inicio
+            </a>
+
+            <a href="/pacientes">
+                Pacientes
+            </a>
+
+            <a class="activo" href="/insertar">
+                Registrar paciente
+            </a>
+
+            <a href="/citas">
+                Citas
+            </a>
+
+            <a href="/insertar_cita">
+                Agendar cita
+            </a>
+
+        {% endif %}{% endif %}</nav>
+
+        <div class="inicio-sidebar-pie">
+            Rol: {{ session['rol'] }}
+        </div>
+
+    </aside>
+
+
+    <div class="inicio-principal">
+
+        <header class="inicio-topbar">
+
+            <div>
+                Registrar paciente
+            </div>
+
+            <div class="inicio-usuario">
+
+                <div>
+                    <strong>{{ session['nombre_usuario'] }}</strong>
+                    <span>{{ session['rol'] }}</span>
+                </div>
+
+                <form method="POST" action="/logout"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit">Cerrar sesión</button></form>
+
+            </div>
+
+        </header>
+
+
+        <main class="inicio-contenido">
+<a class="secretaria-regresar" href="/pacientes">
+    ← Regresar a pacientes
+</a>
+
+
+            <div class="pagina-encabezado">
+
+                <div>
+                    <h1>Registrar paciente</h1>
+                    <p>Ingresa la información del nuevo paciente.</p>
+                </div>
+
+            </div>
+
+
+            <div class="formulario-contenedor">
+
+                <form action="/registra" method="POST">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                    <div class="formulario-grid">
+
+                        <div>
+                            <label>Nombres</label>
+                            <input type="text"
+                                   name="nombres"
+                                   required>
+                        </div>
+
+                        <div>
+                            <label>Apellido paterno</label>
+                            <input type="text"
+                                   name="apellido_paterno"
+                                   required>
+                        </div>
+
+                        <div>
+                            <label>Apellido materno</label>
+                            <input type="text"
+                                   name="apellido_materno">
+                        </div>
+
+                        <div>
+                            <label>Fecha de nacimiento</label>
+                            <input type="date"
+                                   id="fecha_nacimiento"
+                                   name="fecha_nacimiento"
+                                   required>
+                        </div>
+
+                        <div>
+                            <label>Género</label>
+                            <select name="genero" required>
+                                <option value="">Selecciona una opción</option>
+                                <option value="M">M</option>
+                                <option value="F">F</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label>Teléfono</label>
+                            <input type="text"
+                                   id="telefono"
+                                   name="telefono"
+                                   required>
+                        </div>
+
+                        <div>
+                            <label>Correo</label>
+                            <input type="email"
+                                   name="correo">
+                        </div>
+
+                        <div>
+                            <label>CURP</label>
+                            <input type="text"
+                                   id="curp"
+                                   name="curp"
+                                   maxlength="18"
+                                   required>
+                        </div>
+
+                    </div>
+
+
+                    <div class="formulario-acciones">
+
+                        <a href="/pacientes"
+                           class="boton-cancelar">
+                            Cancelar
+                        </a>
+
+                        <button type="submit"
+                                class="pagina-boton">
+                            Guardar paciente
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </main>
+
+    </div>
+
+</div>
+
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+
+<script src="{{ url_for('static', filename='js/validaciones_inline.js') }}" defer></script>
+</body>
+
+</html>

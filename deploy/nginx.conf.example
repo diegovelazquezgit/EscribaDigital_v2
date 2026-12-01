@@ -1,0 +1,18 @@
+# Dentro de http (sites-enabled en Debian). Sustituir dominio antes de activar.
+limit_req_zone $binary_remote_addr zone=escriba_login:10m rate=5r/m;
+server {
+    listen 80;
+    server_name DOMINIO_REAL;
+    client_max_body_size 2m;
+    location /iniciar_sesion {
+        limit_req zone=escriba_login burst=5 nodelay;
+        proxy_pass http://127.0.0.1:8000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+    location / {
+        proxy_pass http://127.0.0.1:8000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}

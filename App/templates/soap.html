@@ -1,0 +1,327 @@
+{% extends 'base_modulo.html' %}{% block contenido %}
+<style>
+.soap-header {
+    margin-bottom: 25px;
+}
+
+.soap-paciente {
+    display: grid;
+    grid-template-columns: 2fr 2fr 1fr;
+    gap: 20px;
+    background: #ffffff;
+    border: 1px solid #dce3ea;
+    border-radius: 10px;
+    padding: 22px;
+    margin-bottom: 22px;
+}
+
+.soap-paciente small,
+.soap-medicion small {
+    display: block;
+    color: #64748b;
+    margin-bottom: 8px;
+}
+
+.soap-paciente strong {
+    color: #1b2430;
+}
+
+.soap-vitales {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0,1fr));
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.soap-medicion {
+    background: #edf5f2;
+    border: 1px solid #d2e6df;
+    border-radius: 8px;
+    padding: 16px;
+}
+
+.soap-medicion strong {
+    display: block;
+    color: #106b5d;
+    font-size: 25px;
+}
+
+.soap-medicion span {
+    color: #64748b;
+    font-size: 12px;
+}
+
+.soap-referencia {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    line-height: 1.6;
+    color: #475569;
+}
+
+.soap-referencia-titulo {
+    color: #106b5d;
+    margin-top: 22px;
+}
+
+.soap-insertar {
+    background: #e8f3ef;
+    color: #106b5d;
+    border: 1px solid #b4d5cb;
+    margin: 4px 0 12px;
+}
+
+.soap-insertar:hover {
+    background: #d2e6df;
+    color: #106b5d;
+}
+
+.soap-estado {
+    display: inline-block;
+    padding: 7px 12px;
+    background: #edf2f6;
+    border-radius: 15px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.soap-estado.EN_PROCESO {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.soap-estado.COMPLETADA {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.soap-estado.CANCELADA {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+@media(max-width:750px) {
+    .soap-vitales {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+
+    .soap-paciente {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+<div class="soap-header">
+
+    <a class="pagina-boton"
+       href="/consulta/{{ cid }}/clinica">
+       ← Regresar al expediente
+    </a>
+
+    <h1 style="margin-top:25px">
+        Nota SOAP · Consulta {{ cid }}
+    </h1>
+
+    <p>Documentación y seguimiento de la consulta médica.</p>
+
+</div>
+
+<div class="soap-paciente">
+
+    <div>
+        <small>Paciente</small>
+        <strong>{{ paciente }}</strong>
+    </div>
+
+    <div>
+        <small>Motivo de consulta</small>
+        <strong>{{ motivo or 'Sin motivo registrado' }}</strong>
+    </div>
+
+    <div>
+        <small>Estado de consulta</small>
+        <span class="soap-estado {{ estado }}">
+            {{ estado|replace('_',' ') }}
+        </span>
+    </div>
+
+</div>
+
+<section class="card">
+
+    <h2>Signos vitales</h2>
+
+    <p style="color:#64748b">
+        Información clínica registrada por enfermería.
+    </p>
+
+    {% if vitales %}
+
+    {% set v = vitales[0] %}
+
+    <p><strong>Registro más reciente</strong></p>
+
+    <div class="soap-vitales">
+
+        <div class="soap-medicion">
+            <small>Presión arterial</small>
+            <strong>{{ v[0] if v[0] is not none else '—' }}/{{ v[1] if v[1] is not none else '—' }}</strong>
+            <span>mmHg</span>
+        </div>
+
+        <div class="soap-medicion">
+            <small>Frecuencia cardíaca</small>
+            <strong>{{ v[2] if v[2] is not none else '—' }}</strong>
+            <span>lpm</span>
+        </div>
+
+        <div class="soap-medicion">
+            <small>Frecuencia respiratoria</small>
+            <strong>{{ v[3] if v[3] is not none else '—' }}</strong>
+            <span>rpm</span>
+        </div>
+
+        <div class="soap-medicion">
+            <small>Temperatura</small>
+            <strong>{{ v[4] if v[4] is not none else '—' }}</strong>
+            <span>°C</span>
+        </div>
+
+        <div class="soap-medicion">
+            <small>Saturación de oxígeno</small>
+            <strong>{{ v[5] if v[5] is not none else '—' }}</strong>
+            <span>%</span>
+        </div>
+
+        <div class="soap-medicion">
+            <small>Peso</small>
+            <strong>{{ v[6] if v[6] is not none else '—' }}</strong>
+            <span>kg</span>
+        </div>
+
+        <div class="soap-medicion">
+            <small>Estatura</small>
+            <strong>{{ v[7] if v[7] is not none else '—' }}</strong>
+            <span>m</span>
+        </div>
+
+    </div>
+
+    {% if vitales|length > 1 %}
+    <details style="margin-top:20px">
+        <summary>Ver registros de signos vitales</summary>
+        <pre>{{ referencia['O'] }}</pre>
+    </details>
+    {% endif %}
+
+    {% else %}
+
+    <p>Todavía no se han registrado signos vitales.</p>
+
+    {% endif %}
+
+</section>
+
+<details class="card">
+
+    <summary style="font-weight:bold;cursor:pointer">
+        Información clínica de referencia
+    </summary>
+
+    <h3 class="soap-referencia-titulo">
+        Antecedentes y alergias
+    </h3>
+
+    <div class="soap-referencia">
+        {{ referencia['S'] }}
+    </div>
+
+    <h3 class="soap-referencia-titulo">
+        Diagnósticos registrados
+    </h3>
+
+    <div class="soap-referencia">
+        {{ referencia['A'] or 'Sin diagnósticos registrados.' }}
+    </div>
+
+    <h3 class="soap-referencia-titulo">
+        Prescripciones y plan de tratamiento
+    </h3>
+
+    <div class="soap-referencia">
+        {{ referencia['P']|trim or 'Sin tratamiento registrado.' }}
+    </div>
+
+</details>
+
+<p>Demostración académica: borrador por reglas, sujeto a revisión profesional; firma simulada.</p>{% if not doc %}{% if estado=='EN_PROCESO' %}<form method="post" class="card"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><label for="trans">Transcripción simulada (S:, O:, A:, P: opcionales)</label><textarea id="trans" name="transcripcion" rows="8" maxlength="20000" required></textarea><button name="accion" value="generar">Generar borrador</button></form>{% else %}<p>Consulta cerrada, sin nota registrada.</p>{% endif %}{% else %}<h2>{{ doc.estado }}</h2><p>Versión actual {{ doc.versiones[-1].numero }} · Oficial: {{ doc.version_oficial or 'Pendiente' }}</p><details class="card"><summary>Transcripción original</summary><pre>{{ doc.transcripcion }}</pre></details><form method="post" class="card"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="revision" value="{{ doc.revision }}">{% for k in secciones %}<label for="{{ k }}">{{ {'S':'Subjetivo','O':'Objetivo','A':'Evaluación','P':'Plan'}[k] }} · {{ doc.versiones[-1].origen_secciones[k] }}</label>
+{% if k=='O' and referencia['O'] and doc.estado in ['BORRADOR','EN_REVISION'] and estado=='EN_PROCESO' %}
+
+<button type="button"
+        id="insertarVitales"
+        class="soap-insertar">
+    + Insertar signos vitales registrados
+</button>
+
+<small id="mensajeVitales"
+       style="display:block;color:#106b5d;margin-bottom:10px">
+</small>
+
+{% endif %}
+
+<textarea id="{{ k }}" name="{{ k }}" rows="5" maxlength="5000" {% if doc.estado not in ['BORRADOR','EN_REVISION'] or estado!='EN_PROCESO' %}readonly{% endif %}>{{ doc.versiones[-1].soap[k] }}</textarea>{% endfor %}{% if estado=='EN_PROCESO' %}{% if doc.estado in ['BORRADOR','EN_REVISION'] %}<button name="accion" value="editar">Guardar nueva versión</button>{% endif %}{% if doc.estado=='BORRADOR' %}<button name="accion" value="revisar">Iniciar revisión</button>{% elif doc.estado=='EN_REVISION' %}<p>Guarda las modificaciones antes de aprobar.</p><button name="accion" value="aprobar" onclick="return confirm('¿Aprobar la última versión guardada?')">Aprobar versión guardada</button>{% elif doc.estado=='APROBADO' %}<label>Confirma tu contraseña para firmar la versión aprobada</label><input type="password" name="contrasena" required><button name="accion" value="firmar">Firmar (simulación)</button>{% elif doc.estado=='FIRMADO' %}<button name="accion" value="sincronizar">Sincronizar firma con PostgreSQL</button>{% endif %}{% endif %}</form>{% if doc.firma %}<p><a href="/consulta/{{ cid }}/soap/pdf">Descargar nota oficial PDF</a></p><p>Firmado por usuario {{ doc.firma.actor }} · {{ doc.firma.fecha }} · SHA-256: <code>{{ doc.firma.huella }}</code></p>{% endif %}<h2>Historial y comparación</h2>{% for v in doc.versiones|reverse %}<details class="card"><summary>Versión {{ v.numero }} · {{ v.origen }} · usuario {{ v.autor }} · {{ v.fecha }}</summary>{% for k in secciones %}<h3>{{ k }}</h3><pre>{{ v.soap[k] }}</pre>{% if k in v.cambios %}<p>Antes:</p><pre>{{ v.cambios[k].antes }}</pre><p>Después:</p><pre>{{ v.cambios[k].despues }}</pre>{% endif %}{% endfor %}</details>{% endfor %}<h2>Eventos</h2><table><tr><th>Acción</th><th>Usuario</th><th>Fecha UTC</th></tr>{% for e in doc.eventos %}<tr><td>{{ e.accion }}</td><td>{{ e.actor }}</td><td>{{ e.fecha }}</td></tr>{% endfor %}</table>{% endif %}
+<script>
+const botonVitales = document.getElementById('insertarVitales');
+
+if (botonVitales) {
+    botonVitales.addEventListener('click', function() {
+
+        const campo = document.getElementById('O');
+        const mensaje = document.getElementById('mensajeVitales');
+        const texto = {{ referencia['O']|tojson }};
+
+        if (!campo || campo.readOnly || !texto.trim()) {
+            return;
+        }
+
+        const normalizar = valor =>
+            valor.replace(/\s+/g, ' ').trim();
+
+        const registros = texto.split('\n').filter(
+            registro => registro.trim()
+        );
+
+        const faltantes = registros.filter(
+            registro => !normalizar(campo.value).includes(
+                normalizar(registro)
+            )
+        );
+
+        if (!faltantes.length) {
+            mensaje.textContent =
+                'Los signos vitales ya están incluidos.';
+            return;
+        }
+
+        const nuevoTexto = (
+            campo.value.trim() +
+            (campo.value.trim() ? '\n\n' : '') +
+            faltantes.join('\n')
+        );
+
+        if (nuevoTexto.length > 5000) {
+            mensaje.textContent =
+                'Se supera el máximo de 5000 caracteres.';
+            return;
+        }
+
+        campo.value = nuevoTexto;
+
+        mensaje.textContent =
+            'Signos vitales insertados. Guarda la nueva versión.';
+
+        campo.focus();
+    });
+}
+</script>
+
+{% endblock %}

@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Sistema de Clínica</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/estilo.css') }}">
+</head>
+
+<body class="{{ 'admin-body' if session['rol']=='Administrador' else '' }}">
+
+<div class="inicio-shell">
+
+    <aside class="inicio-sidebar">
+
+        <div class="inicio-marca">
+            Sistema de Clínica
+        </div>
+
+        <nav class="inicio-menu">{% if session.get('rol')=='Secretaria' %}{% include 'menu_secretaria.html' %}{% else %}{% if session.get('rol')=='Administrador' %}{% include 'menu_admin.html' %}{% else %}
+
+            <a class="activo" href="/">
+                Inicio
+            </a>
+
+
+            {% if session['rol'] == 'Administrador' %}
+<a href="/tablero">Tablero ejecutivo</a>
+<span class="admin-menu-titulo">SEGURIDAD</span>
+<a href="/gestion/usuarios">Usuarios</a>
+<a href="/modulos#seguridad">Roles y permisos</a>
+
+<span class="admin-menu-titulo">PERSONAL</span>
+<a href="/medicos">Médicos</a>
+<a href="/gestion/secretarios">Secretaría</a>
+<a href="/gestion/enfermeria">Enfermería</a>
+<a href="/gestion/horario_medicos">Horarios médicos</a>
+
+<span class="admin-menu-titulo">GESTIÓN CLÍNICA</span>
+<a href="/modulos#catalogos">Catálogos clínicos</a>
+<a href="/gestion/asignaciones_enfermeria">Asignaciones</a>
+<a href="/auditoria">Auditoría</a>
+<a href="/modulos">Todos los módulos</a>
+{% endif %}
+
+
+            {% if session['rol'] == 'Medico' %}
+
+            <a href="/pacientes">
+                Pacientes
+            </a>
+
+            <a href="/citas">
+                Citas
+            </a>
+
+            <a href="/consultas">
+                Consultas
+            </a>
+
+            <a href="/reportes">
+                Reportes
+            </a>
+
+            {% endif %}
+
+
+            {% if session['rol'] == 'Secretaria' %}
+
+            <a href="/pacientes">
+                Pacientes
+            </a>
+
+            <a href="/insertar">
+                Registrar paciente
+            </a>
+
+            <a href="/citas">
+                Citas
+            </a>
+
+            <a href="/insertar_cita">
+                Agendar cita
+            </a>
+
+            {% endif %}
+
+
+            {% if session['rol'] == 'Enfermeria' %}
+            <a href="/enfermeria/consultas">
+                Consultas asignadas
+            </a>
+{% endif %}
+
+        {% endif %}{% endif %}</nav>
+
+
+        <div class="inicio-sidebar-pie">
+            Rol: {{ session['rol'] }}
+        </div>
+
+    </aside>
+
+
+    <div class="inicio-principal">
+
+        <header class="inicio-topbar">
+
+            <div>
+                Inicio
+            </div>
+
+            <div class="inicio-usuario">
+
+                <div>
+                    <strong>{{ session['nombre_usuario'] }}</strong>
+                    <span>{{ session['rol'] }}</span>
+                </div>
+
+                <form method="POST" action="/logout"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit">Cerrar sesión</button></form>
+
+            </div>
+
+        </header>
+
+
+        <main class="inicio-contenido">
+
+            <div class="inicio-encabezado">
+
+                <h1>
+                    Bienvenido, {{ session['nombre_usuario'] }}
+                </h1>
+
+                <p>
+                    {% if session['rol']=='Enfermeria' %}
+    Panel de enfermeria: gestiona la atencion de tus pacientes asignados.
+    {% else %}
+    {% if session['rol']=='Administrador' %}
+    Gestiona y supervisa el funcionamiento de la clínica.
+    {% else %}
+    Selecciona una opción para continuar.
+    {% endif %}
+    {% endif %}
+                </p>
+
+            </div>
+
+
+            <div class="inicio-tarjetas">
+{% if session['rol']=='Medico' %}<div class="inicio-tarjeta"><h2>Tablero ejecutivo</h2><p>Indicadores y reportes descargables.</p><a href="/tablero">Ver tablero</a></div>{% endif %}
+{% if session['rol'] not in ['Enfermeria','Administrador','Secretaria'] %}<div class="inicio-tarjeta"><h2>Módulos adicionales</h2><a href="/modulos">Abrir módulos</a></div>{% endif %}
+
+
+                {% if session['rol'] == 'Administrador' %}
+
+<div class="admin-areas admin-simple">
+
+    <div class="admin-hero">
+        <small>SUPERVISIÓN DE LA CLÍNICA</small>
+        <h2>Tablero ejecutivo</h2>
+        <p>Consulta estadísticas, indicadores y reportes.</p>
+        <a href="/tablero">Ver tablero ejecutivo →</a>
+    </div>
+
+    <div class="inicio-tarjeta admin-area">
+        <h2>Usuarios y seguridad</h2>
+        <p>Administra cuentas, roles y permisos.</p>
+        <a href="/modulos?area=seguridad">Abrir seguridad →</a>
+    </div>
+
+    <div class="inicio-tarjeta admin-area">
+        <h2>Personal de la clínica</h2>
+        <p>Médicos, enfermería, secretaría, horarios y asignaciones.</p>
+        <a href="/modulos?area=personal">Abrir personal →</a>
+    </div>
+
+    <div class="inicio-tarjeta admin-area">
+        <h2>Catálogos clínicos</h2>
+        <p>Especialidades, diagnósticos, alergias y medicamentos.</p>
+        <a href="/modulos?area=catalogos">Abrir catálogos →</a>
+    </div>
+
+    <div class="inicio-tarjeta admin-area">
+        <h2>Auditoría</h2>
+        <p>Consulta el historial de operaciones del sistema.</p>
+        <a href="/auditoria">Ver auditoría →</a>
+    </div>
+
+</div>
+{% endif %}
+
+
+
+                {% if session['rol'] == 'Medico' %}
+
+                <div class="inicio-tarjeta">
+                    <h2>Pacientes</h2>
+
+                    <p>
+                        Consulta la información de los pacientes.
+                    </p>
+
+                    <a href="/pacientes">
+                        Ver pacientes
+                    </a>
+                </div>
+
+
+                <div class="inicio-tarjeta">
+                    <h2>Citas</h2>
+
+                    <p>
+                        Consulta las citas registradas.
+                    </p>
+
+                    <a href="/citas">
+                        Ver citas
+                    </a>
+                </div>
+
+
+                <div class="inicio-tarjeta">
+                    <h2>Consultas</h2>
+
+                    <p>
+                        Consulta y registra la atención médica.
+                    </p>
+
+                    <a href="/consultas">
+                        Ver consultas
+                    </a>
+                </div>
+
+
+                <div class="inicio-tarjeta">
+                    <h2>Reportes</h2>
+
+                    <p>
+                        Consulta los indicadores de la clínica.
+                    </p>
+
+                    <a href="/reportes">
+                        Ver reportes
+                    </a>
+                </div>
+
+                {% endif %}
+
+
+
+                {% if session['rol'] == 'Secretaria' %}
+<div class="secretaria-panel">
+
+    <section class="secretaria-hero">
+
+        <small>PROGRAMACION Y ATENCION</small>
+
+        <h2>Agenda médica</h2>
+
+        <p>Consulta, programa y administra las citas de la clínica.</p>
+
+        <div class="secretaria-botones">
+            <a href="/citas">Ver citas →</a>
+            <a href="/insertar_cita">+ Agendar cita</a>
+        </div>
+
+    </section>
+
+    <section class="secretaria-tarjeta">
+
+        <h2>Pacientes</h2>
+
+        <p>Administra los datos personales, domicilios y contactos de emergencia.</p>
+
+        <div class="secretaria-botones">
+            <a class="pagina-boton" href="/pacientes">
+                Ver pacientes →
+            </a>
+
+            <a class="secretaria-secundario" href="/insertar">
+                + Registrar paciente
+            </a>
+        </div>
+
+    </section>
+
+    <section class="secretaria-tarjeta">
+
+        <h2>Recorrido de atención</h2>
+
+        <ol>
+            <li>Registrar o localizar al paciente.</li>
+            <li>Completar su expediente administrativo.</li>
+            <li>Agendar una cita con el médico.</li>
+            <li>Consultar el estado de la atención.</li>
+        </ol>
+
+    </section>
+
+</div>
+{% endif %}
+
+
+
+                {% if session['rol'] == 'Enfermeria' %}
+                <div class="inicio-tarjeta enfermeria-destacada">
+                    <span class="enfermeria-etiqueta">ATENCION CLINICA</span>
+                    <h2>Consultas asignadas</h2>
+                    <p>Identifica a tus pacientes, revisa las consultas asignadas por el medico y registra sus signos vitales.</p>
+                    <a href="/enfermeria/consultas">Ver consultas asignadas →</a>
+                </div>
+
+                <div class="inicio-tarjeta">
+                    <h2>Recorrido de atencion</h2>
+                    <ol class="enfermeria-pasos">
+                        <li>Selecciona una consulta asignada.</li>
+                        <li>Identifica al paciente y al medico responsable.</li>
+                        <li>Registra los signos vitales.</li>
+                        <li>Guarda la informacion para el medico.</li>
+                    </ol>
+                </div>
+
+                <div class="inicio-tarjeta">
+                    <h2>Responsabilidades de enfermeria</h2>
+                    <p>Captura y actualiza las mediciones clinicas durante la consulta.</p>
+                    <p>Los datos registrados estaran disponibles para el medico responsable.</p>
+                </div>
+
+                <div class="inicio-tarjeta">
+                    <h2>Historial de atencion</h2>
+                    <p>Consulta los registros de las consultas completadas utilizando el filtro de estatus.</p>
+                    <a href="/enfermeria/consultas">Consultar historial</a>
+                </div>
+{% endif %}
+
+
+            </div>
+
+        </main>
+
+    </div>
+
+</div>
+
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+
+<script src="{{ url_for('static', filename='js/validaciones_inline.js') }}" defer></script>
+</body>
+
+</html>

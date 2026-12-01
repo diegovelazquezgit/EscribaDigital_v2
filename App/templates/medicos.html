@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Médicos</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/estilo.css') }}">
+</head>
+
+<body>
+
+<div class="inicio-shell">
+
+    <aside class="inicio-sidebar">
+
+        <div class="inicio-marca">
+            Sistema de Clínica
+        </div>
+
+        <nav class="inicio-menu">{% if session.get('rol')=='Administrador' %}{% include 'menu_admin.html' %}{% else %}
+
+            <a href="/">
+                Inicio
+            </a>
+
+            <a class="activo" href="/medicos">
+                Médicos
+            </a>
+
+        {% endif %}</nav>
+
+        <div class="inicio-sidebar-pie">
+            Rol: {{ session['rol'] }}
+        </div>
+
+    </aside>
+
+
+    <div class="inicio-principal">
+
+        <header class="inicio-topbar">
+
+            <div>
+                Médicos
+            </div>
+
+            <div class="inicio-usuario">
+
+                <div>
+                    <strong>{{ session['nombre_usuario'] }}</strong>
+                    <span>{{ session['rol'] }}</span>
+                </div>
+
+                <form method="POST" action="/logout"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit">Cerrar sesión</button></form>
+
+            </div>
+
+        </header>
+
+
+        <main class="inicio-contenido">{% if session.get('rol')=='Administrador' %}<a class="admin-regresar" href="/modulos?area=personal">← Regresar a Personal de la clínica</a>{% endif %}
+
+            <div class="pagina-encabezado">
+
+                <div>
+                    <h1>Médicos</h1>
+                    <p>Médicos registrados en el sistema.</p>
+                </div>
+
+                <a class="pagina-boton" href="/insertar_medico">
+                    Registrar médico
+                </a>
+
+            </div>
+
+
+            <div class="tabla-contenedor">
+
+                <table class="tabla-sistema">
+
+                    <thead>
+
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombre</th>
+                            <th>Cédula profesional</th>
+                            <th>Teléfono</th>
+                            <th>Especialidad</th>
+                            <th>Acciones</th>
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for medico in medicos %}
+
+                        <tr>
+
+                            <td>{{ medico[0] }}</td>
+
+                            <td>
+                                {{ medico[1] }}
+                                {{ medico[2] }}
+                                {{ medico[3] or '' }}
+                            </td>
+
+                            <td>{{ medico[4] }}</td>
+
+                            <td>{{ medico[5] }}</td>
+
+                            <td>{{ medico[6] }}</td>
+
+                            <td class="acciones">
+
+                                <a class="boton-editar"
+                                   href="/editar_medico/{{ medico[0] }}">
+                                    Editar
+                                </a>
+
+                                <form action="/borrar_medico/{{ medico[0] }}"
+                                      method="POST">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                                    <button class="boton-eliminar"
+                                            type="submit">
+                                        Desactivar
+                                    </button>
+
+                                </form>
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </main>
+
+    </div>
+
+</div>
+
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+
+<script src="{{ url_for('static', filename='js/validaciones_inline.js') }}" defer></script>
+</body>
+
+</html>

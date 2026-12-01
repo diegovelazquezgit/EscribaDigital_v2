@@ -1,0 +1,50 @@
+{% extends 'base_modulo.html' %}{% block contenido %}
+{% if session.get('rol')=='Secretaria' %}
+
+    {% if tabla=='citas' %}
+
+        <a class="secretaria-regresar" href="/citas">
+            ← Regresar a citas
+        </a>
+
+    {% elif scope=='paciente' and old.get('id_paciente') %}
+
+        <a class="secretaria-regresar"
+           href="/expediente/{{ old.get('id_paciente') }}">
+            ← Regresar al expediente
+        </a>
+
+    {% else %}
+
+        <a class="secretaria-regresar" href="/pacientes">
+            ← Regresar a pacientes
+        </a>
+
+    {% endif %}
+
+{% endif %}
+
+    {% if session.get('rol')=='Administrador' %}
+        <a href="/gestion/{{ tabla }}" class="admin-regresar">
+            ← Regresar a registros
+        </a>
+    {% endif %}
+    <h1>{{ 'Nuevo' if nuevo else 'Editar' }}: {{ tabla|replace('_',' ') }}</h1><div class="card {% if session.get('rol')=='Administrador' %}admin-formulario{% endif %}"><form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% for f in fields %}<label for="{{ f }}">{{ f|replace('_',' ') }}</label>{% if scope and f=='id_'+scope %}<input id="{{ f }}" name="{{ f }}" value="{{ old[f] }}" readonly>{% elif f in options %}<select id="{{ f }}" name="{{ f }}" required><option value="">Seleccione</option>{% for id,label in options[f] %}<option value="{{ id }}" {% if old.get(f)|string == id|string %}selected{% endif %}>{{ id }} — {{ label }}</option>{% endfor %}</select>{% elif f in ['descripcion','descripcion_clinica','indicaciones','seguimiento'] %}<textarea id="{{ f }}" name="{{ f }}" rows="3">{{ old.get(f) or '' }}</textarea>{% elif f=='dia_semana' %}<select id="{{ f }}" name="{{ f }}">{% for d in ['lunes','martes','miércoles','jueves','viernes','sábado','domingo'] %}<option {% if old.get(f)==d %}selected{% endif %}>{{ d }}</option>{% endfor %}</select>{% else %}<input id="{{ f }}" name="{{ f }}" type="{{ 'password' if f=='contrasena' else 'date' if f.startswith('fecha') else 'time' if f.startswith('hora') else 'email' if f=='correo' else 'text' }}" value="{{ '' if f=='contrasena' else old.get(f) or '' }}" {% if f not in opcionales and (f!='contrasena' or nuevo) %}required{% endif %}>{% endif %}{% endfor %}{% if fields or nuevo %}<button name="accion" value="guardar">Guardar</button>{% endif %}</form>{% if not nuevo %}<p>Estado:
+        {% if old.get(active) is sameas true %}
+            <span class="admin-activo">Activo</span>
+        {% elif old.get(active) is sameas false %}
+            <span class="admin-inactivo">Inactivo</span>
+        {% else %}
+            {{ old.get(active) }}
+        {% endif %}
+    </p><form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button name="accion" value="baja">Desactivar / cancelar</button>{% if tabla!='citas' %}<button name="accion" value="reactivar">Reactivar</button>{% endif %}</form>{% endif %}</div>
+    {% if session.get('rol')=='Administrador' %}
+        <a class="admin-regresar" href="/gestion/{{ tabla }}">
+            ← Regresar a registros
+        </a>
+    {% else %}
+        {% if session.get('rol')!='Secretaria' %}
+        <a href="javascript:history.back()">Volver</a>
+    {% endif %}
+    {% endif %}
+    {% endblock %}

@@ -1,0 +1,257 @@
+{% extends 'base_modulo.html' %}{% block contenido %}
+{% if session.get('rol')=='Administrador' %}
+
+{% set nombres = {
+    'roles':'Roles',
+    'permisos':'Permisos',
+    'usuarios':'Usuarios',
+    'usuario_roles':'Roles de los usuarios',
+    'rol_permisos':'Permisos por rol',
+    'especialidades':'Especialidades médicas',
+    'secretarios':'Personal de secretaría',
+    'enfermeria':'Personal de enfermería',
+    'horario_medicos':'Horarios médicos',
+    'cie10':'Diagnósticos CIE-10',
+    'alergias':'Alergias',
+    'medicamentos':'Medicamentos',
+    'asignaciones_enfermeria':'Asignaciones de enfermería'
+} %}
+
+<div class="admin-encabezado">
+
+    <small>Administración / {{ nombres.get(tabla,tabla) }}</small>
+
+    <div class="pagina-encabezado">
+        <div>
+            <h1>{{ nombres.get(tabla,tabla) }}</h1>
+            <p>Consulta y administra los registros del sistema.</p>
+        </div>
+
+        <a class="pagina-boton"
+           href="/gestion/{{ tabla }}/nuevo">
+            {% if tabla=='usuarios' %}
+        + Crear usuario
+    {% elif tabla=='usuario_roles' %}
+        + Asignar rol
+    {% elif tabla=='rol_permisos' %}
+        + Asignar permiso
+    {% elif tabla=='roles' %}
+        + Crear rol
+    {% elif tabla=='permisos' %}
+        + Crear permiso
+    {% else %}
+        + Nuevo registro
+    {% endif %}
+        </a>
+    </div>
+
+</div>
+
+{% set total = namespace(activos=0,inactivos=0) %}
+
+{% for row in rows %}
+    {% if row[-1] is sameas true %}
+        {% set total.activos=total.activos+1 %}
+    {% elif row[-1] is sameas false %}
+        {% set total.inactivos=total.inactivos+1 %}
+    {% endif %}
+{% endfor %}
+
+
+{% if tabla in ['usuarios','usuario_roles'] %}
+
+<nav class="seguridad-pestanas">
+
+    <a href="/gestion/usuarios"
+       class="{{ 'seleccionada' if tabla=='usuarios' else '' }}">
+        Cuentas de usuario
+    </a>
+
+    <a href="/gestion/usuario_roles"
+       class="{{ 'seleccionada' if tabla=='usuario_roles' else '' }}">
+        Asignar roles
+    </a>
+
+</nav>
+
+{% elif tabla in ['roles','rol_permisos'] %}
+
+<nav class="seguridad-pestanas">
+
+    <a href="/gestion/roles"
+       class="{{ 'seleccionada' if tabla=='roles' else '' }}">
+        Roles del sistema
+    </a>
+
+    <a href="/gestion/rol_permisos"
+       class="{{ 'seleccionada' if tabla=='rol_permisos' else '' }}">
+        Permisos por rol
+    </a>
+
+</nav>
+
+{% endif %}
+<div class="admin-stats">
+
+    <div>
+        <small>Registros mostrados</small>
+        <strong>{{ rows|length }}</strong>
+    </div>
+
+    <div>
+        <small>Activos</small>
+        <strong style="color:#106b5d">{{ total.activos }}</strong>
+    </div>
+
+    <div>
+        <small>Inactivos</small>
+        <strong style="color:#64748b">{{ total.inactivos }}</strong>
+    </div>
+
+</div>
+
+<div class="admin-panel">
+
+    <div class="admin-filtros">
+        <input id="adminBuscar" type="search"
+               aria-label="Buscar registros"
+               placeholder="Buscar registros...">
+
+        <select id="adminFiltro" aria-label="Filtrar estado">
+            <option value="">Todos los estados</option>
+            <option value="activo">Activos</option>
+            <option value="inactivo">Inactivos</option>
+        </select>
+    </div>
+
+    <div class="tabla-contenedor">
+        <table class="tabla-sistema">
+
+            <thead>
+                <tr>
+                    {% for c in cols %}
+                    <th>{{ c|replace('_',' ')|capitalize }}</th>
+                    {% endfor %}
+                    
+{% if tabla=='usuarios' %}
+    <th>Roles asignados</th>
+{% elif tabla=='roles' %}
+    <th>Permisos asociados</th>
+{% endif %}
+
+<th>Acciones</th>
+
+                </tr>
+            </thead>
+
+            <tbody id="adminFilas">
+
+                {% for row in rows %}
+
+                <tr data-estado="{{ 'activo' if row[-1] is sameas true else 'inactivo' if row[-1] is sameas false else '' }}">
+
+                    {% for v in row %}
+
+                    <td>
+                        {% if v is sameas true %}
+                            <span class="admin-activo">Activo</span>
+                        {% elif v is sameas false %}
+                            <span class="admin-inactivo">Inactivo</span>
+                        {% else %}
+                            
+{% set campo = cols[loop.index0] %}
+
+{% if campo in etiquetas and v in etiquetas[campo] %}
+    <strong>{{ etiquetas[campo][v] }}</strong>
+    <small class="seguridad-id">ID {{ v }}</small>
+{% else %}
+    {{ v if v is not none else '—' }}
+{% endif %}
+
+                        {% endif %}
+                    </td>
+
+                    {% endfor %}
+
+
+                    {% if tabla in ['usuarios','roles'] %}
+
+                    <td>
+
+                        {% for nombre in relaciones.get(row[0],[]) %}
+                            <span class="seguridad-relacion">
+                                {{ nombre }}
+                            </span>
+                        {% else %}
+                            <span class="seguridad-id">
+                                Sin asignaciones activas
+                            </span>
+                        {% endfor %}
+
+                    </td>
+
+                    {% endif %}
+
+                    <td>
+                        <a class="boton-editar"
+                           href="/gestion/{{ tabla }}/{{ row[:nkeys]|join('-') }}">
+                            Editar / estado
+                        </a>
+                    </td>
+
+                </tr>
+
+                {% else %}
+                <tr>
+                    <td colspan="{{ cols|length+1+(1 if tabla in ['usuarios','roles'] else 0) }}">
+                        No hay registros disponibles.
+                    </td>
+                </tr>
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+    </div>
+
+    <p id="adminResultado"></p>
+
+</div>
+
+<script>
+const adminBuscar = document.getElementById('adminBuscar');
+const adminFiltro = document.getElementById('adminFiltro');
+const adminFilas = document.querySelectorAll(
+    '#adminFilas tr[data-estado]'
+);
+
+function adminFiltrar() {
+    const normalizar = texto => texto.toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g,'');
+
+    const texto = normalizar(adminBuscar.value.trim());
+    let visibles = 0;
+
+    adminFilas.forEach(fila => {
+        const mostrar =
+            normalizar(fila.textContent).includes(texto)
+            && (!adminFiltro.value ||
+                fila.dataset.estado === adminFiltro.value);
+
+        fila.style.display = mostrar ? '' : 'none';
+
+        if (mostrar) visibles++;
+    });
+
+    document.getElementById('adminResultado').textContent =
+        visibles + ' de ' + adminFilas.length + ' registros mostrados';
+}
+
+adminBuscar.addEventListener('input',adminFiltrar);
+adminFiltro.addEventListener('change',adminFiltrar);
+adminFiltrar();
+</script>
+
+{% else %}
+<h1>{{ tabla|replace('_',' ')|capitalize }}</h1><a class="pagina-boton" href="/gestion/{{ tabla }}/nuevo">Nuevo registro</a><div class="tabla-contenedor"><table><thead><tr>{% for c in cols %}<th>{{ c|replace('_',' ') }}</th>{% endfor %}<th>Acciones</th></tr></thead><tbody>{% for row in rows %}<tr>{% for v in row %}<td>{{ v if v is not none else '—' }}</td>{% endfor %}<td><a href="/gestion/{{ tabla }}/{{ row[:nkeys]|join('-') }}">Editar / estado</a></td></tr>{% else %}<tr><td colspan="{{ cols|length+1 }}">Sin registros</td></tr>{% endfor %}</tbody></table></div>{% endif %}{% endblock %}

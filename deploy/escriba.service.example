@@ -1,0 +1,12 @@
+[Unit]
+Description=Escriba Digital
+After=network-online.target docker.service
+Requires=docker.service
+[Service]
+User=REEMPLAZAR_USUARIO
+WorkingDirectory=/home/REEMPLAZAR_USUARIO/EscribaDigital/App
+EnvironmentFile=/home/REEMPLAZAR_USUARIO/EscribaDigital/.env
+ExecStart=/home/REEMPLAZAR_USUARIO/EscribaDigital/.venv/bin/gunicorn --workers 2 --bind 127.0.0.1:8000 main:app
+Restart=on-failure
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,68 @@
+{% extends 'base_modulo.html' %}{% block contenido %}
+
+{% if r=='Administrador' %}
+
+{% set area = request.args.get('area','seguridad') %}
+
+{% set grupos = {
+    'seguridad':(
+        'Usuarios y seguridad',
+        'Administra el acceso y la seguridad del sistema.',
+        [
+            ('/gestion/usuarios','Usuarios','Crear cuentas y asignar roles'),
+            ('/gestion/roles','Roles','Administrar roles y sus permisos'),
+            ('/gestion/permisos','Permisos','Permisos registrados'),
+            
+            
+        ]
+    ),
+    'personal':(
+        'Personal de la clínica',
+        'Administra el personal y la organización de la atención.',
+        [
+            ('/medicos','Médicos','Administrar médicos'),
+            ('/gestion/secretarios','Secretaría','Personal administrativo'),
+            ('/gestion/enfermeria','Enfermería','Personal de atención clínica'),
+            ('/gestion/horario_medicos','Horarios médicos','Disponibilidad de los médicos'),
+            ('/gestion/asignaciones_enfermeria','Asignaciones de enfermería','Personal asignado a consultas')
+        ]
+    ),
+    'catalogos':(
+        'Catálogos clínicos',
+        'Administra los datos de referencia de la clínica.',
+        [
+            ('/gestion/especialidades','Especialidades','Especialidades médicas'),
+            ('/gestion/cie10','Diagnósticos CIE-10','Clasificación de enfermedades'),
+            ('/gestion/alergias','Alergias','Catálogo de alergias'),
+            ('/gestion/medicamentos','Medicamentos','Catálogo de medicamentos')
+        ]
+    )
+} %}
+
+{% set grupo = grupos.get(area,grupos['seguridad']) %}
+
+<a href="/" class="admin-regresar">
+    ← Regresar al inicio
+</a>
+
+<div class="admin-encabezado">
+    <h1>{{ grupo[0] }}</h1>
+    <p>{{ grupo[1] }}</p>
+</div>
+
+<div class="admin-grupo-grid admin-categorias">
+
+    {% for enlace,nombre,descripcion in grupo[2] %}
+
+    <a class="admin-modulo" href="{{ enlace }}">
+        <strong>{{ nombre }}</strong>
+        <span>{{ descripcion }}</span>
+        <b>Abrir módulo →</b>
+    </a>
+
+    {% endfor %}
+
+</div>
+
+{% else %}
+<h1>Módulos de gestión</h1><div class="inicio-tarjetas">{% for t in tablas %}{% if t not in ['domicilios','contactos_emergencia','antecedentes_medicos','pacientes_alergias','signos_vitales','diagnosticos','prescripciones','plan_tratamiento'] %}<div class="inicio-tarjeta"><h2>{{ t|replace('_',' ')|capitalize }}</h2><a href="/gestion/{{ t }}">Administrar</a></div>{% endif %}{% endfor %}{% if r in ['Medico','Secretaria'] %}<div class="inicio-tarjeta"><h2>Expedientes</h2><a href="/pacientes">Seleccionar paciente</a></div>{% endif %}{% if r=='Medico' %}<div class="inicio-tarjeta"><h2>Escriba digital</h2><a href="/consultas">Seleccionar consulta</a> <a href="/indicadores_escriba">Indicadores</a></div>{% endif %}{% if r=='Administrador' %}<div class="inicio-tarjeta"><h2>Auditoría</h2><a href="/auditoria">Consultar</a></div>{% endif %}{% if r=='Enfermeria' %}<div class="inicio-tarjeta"><h2>Consultas asignadas</h2><a href="/enfermeria/consultas">Capturar signos</a></div>{% endif %}</div>{% endif %}{% endblock %}

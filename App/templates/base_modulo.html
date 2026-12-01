@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Escriba digital</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/estilo.css') }}">
+</head>
+
+<body class="{% if session.get('rol')=='Administrador' %}admin-body{% endif %} {% if session.get('rol')=='Enfermeria' %}enfermeria-body{% endif %}">
+
+
+{% if session.get('rol')=='Administrador' %}
+
+<div class="inicio-shell">
+
+    <aside class="inicio-sidebar">
+
+        <div class="inicio-marca">
+            Sistema de Clínica
+        </div>
+
+        <nav class="inicio-menu">{% if session.get('rol')=='Administrador' %}{% include 'menu_admin.html' %}{% else %}
+            <a href="/">Inicio</a>
+            
+<a href="/tablero">Tablero ejecutivo</a>
+<span class="admin-menu-titulo">SEGURIDAD</span>
+<a href="/gestion/usuarios">Usuarios</a>
+<a href="/modulos#seguridad">Roles y permisos</a>
+
+<span class="admin-menu-titulo">PERSONAL</span>
+<a href="/medicos">Médicos</a>
+<a href="/gestion/secretarios">Secretaría</a>
+<a href="/gestion/enfermeria">Enfermería</a>
+<a href="/gestion/horario_medicos">Horarios médicos</a>
+
+<span class="admin-menu-titulo">GESTIÓN CLÍNICA</span>
+<a href="/modulos#catalogos">Catálogos clínicos</a>
+<a href="/gestion/asignaciones_enfermeria">Asignaciones</a>
+<a href="/auditoria">Auditoría</a>
+<a href="/modulos">Todos los módulos</a>
+
+        {% endif %}</nav>
+
+        <div class="inicio-sidebar-pie">
+            Rol: Administrador
+        </div>
+
+    </aside>
+
+    <div class="inicio-principal">
+
+        <header class="inicio-topbar">
+
+            <div>Panel de administración</div>
+
+            <div class="inicio-usuario">
+                <div>
+                    <strong>{{ session.get('nombre_usuario','') }}</strong>
+                    <span>Administrador</span>
+                </div>
+
+                <form method="POST" action="/logout">
+                    <input type="hidden" name="csrf_token"
+                           value="{{ csrf_token() }}">
+                    <button type="submit">Cerrar sesión</button>
+                </form>
+            </div>
+
+        </header>
+
+        <main class="container admin-contenido">
+
+            {% if request.path.startswith('/gestion/') %}
+
+                {% set t = request.path.split('/')[2] %}
+
+                {% if t in ['usuarios','roles','permisos','usuario_roles','rol_permisos'] %}
+                    {% set area_regreso = 'seguridad' %}
+                    {% set nombre_regreso = 'Usuarios y seguridad' %}
+                {% elif t in ['secretarios','enfermeria','horario_medicos','asignaciones_enfermeria'] %}
+                    {% set area_regreso = 'personal' %}
+                    {% set nombre_regreso = 'Personal de la clínica' %}
+                {% else %}
+                    {% set area_regreso = 'catalogos' %}
+                    {% set nombre_regreso = 'Catálogos clínicos' %}
+                {% endif %}
+
+                {% if request.path.split('/')|length == 3 %}
+                    <a class="admin-regresar"
+                       href="/modulos?area={{ area_regreso }}">
+                       ← Regresar a {{ nombre_regreso }}
+                    </a>
+                {% endif %}
+
+            {% elif request.path != '/modulos' %}
+
+                <a class="admin-regresar" href="/">
+                    ← Regresar al inicio
+                </a>
+
+            {% endif %}
+
+
+{% elif session.get('rol')=='Secretaria' %}
+
+<div class="inicio-shell secretaria-shell">
+
+    <aside class="inicio-sidebar">
+
+        <div class="inicio-marca">
+            Sistema de Clínica
+        </div>
+
+        <nav class="inicio-menu">
+            {% include 'menu_secretaria.html' %}
+        </nav>
+
+        <div class="inicio-sidebar-pie">
+            Rol: Secretaría
+        </div>
+
+    </aside>
+
+    <div class="inicio-principal">
+
+        <header class="inicio-topbar">
+
+            <div>Panel de secretaría</div>
+
+            <div class="inicio-usuario">
+                <div>
+                    <strong>{{ session.get('nombre_usuario','') }}</strong>
+                    <span>Secretaría</span>
+                </div>
+
+                <form method="POST" action="/logout">
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="{{ csrf_token() }}">
+                    <button type="submit">Cerrar sesión</button>
+                </form>
+            </div>
+
+        </header>
+
+        <main class="container secretaria-contenido">
+
+{% elif session.get('rol')=='Enfermeria' %}
+
+
+<div class="inicio-shell">
+
+    <aside class="inicio-sidebar">
+
+        <div class="inicio-marca">
+            Sistema de Clínica
+        </div>
+
+        <nav class="inicio-menu">{% if session.get('rol')=='Administrador' %}{% include 'menu_admin.html' %}{% else %}
+            <a href="/">Inicio</a>
+
+            <a class="activo" href="/enfermeria/consultas">
+                Consultas asignadas
+            </a>
+        {% endif %}</nav>
+
+        <div class="inicio-sidebar-pie">
+            Rol: Enfermería
+        </div>
+
+    </aside>
+
+    <div class="inicio-principal">
+
+        <header class="inicio-topbar">
+
+            <div>Panel de enfermería</div>
+
+            <div class="inicio-usuario">
+
+                <div>
+                    <strong>{{ session.get('nombre_usuario','') }}</strong>
+                    <span>Enfermería</span>
+                </div>
+
+                <form method="POST" action="/logout">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit">Cerrar sesión</button>
+                </form>
+
+            </div>
+
+        </header>
+
+        <main class="container enfermeria-contenido">
+
+            {% if request.path != '/enfermeria/consultas' %}
+                <a class="enfermeria-regresar"
+                   href="/enfermeria/consultas">
+                    ← Regresar a consultas asignadas
+                </a>
+            {% endif %}
+
+{% else %}
+
+<header class="navbar">
+
+    <a href="/">Inicio</a>
+    <a href="/modulos">Módulos</a>
+
+    {% if session.get('rol') in ['Administrador','Medico'] %}
+        <a href="/tablero">Tablero ejecutivo</a>
+    {% endif %}
+
+    <span>{{ session.get('rol','') }}</span>
+
+</header>
+
+<main class="container">
+
+{% endif %}
+
+{% block contenido %}{% endblock %}
+
+</main>
+
+{% if session.get('rol') in ['Enfermeria','Administrador','Secretaria'] %}
+    </div>
+</div>
+{% endif %}
+
+<script src="{{ url_for('static', filename='js/validaciones_inline.js') }}" defer></script>
+</body>
+</html>

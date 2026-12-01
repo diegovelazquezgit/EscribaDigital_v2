@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Registrar consulta</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/estilo.css') }}">
+</head>
+
+<body>
+
+<div class="inicio-shell">
+
+    <aside class="inicio-sidebar">
+
+        <div class="inicio-marca">
+            Sistema de Clínica
+        </div>
+
+        <nav class="inicio-menu">{% if session.get('rol')=='Administrador' %}{% include 'menu_admin.html' %}{% else %}
+
+            <a href="/">
+                Inicio
+            </a>
+
+            <a href="/pacientes">
+                Pacientes
+            </a>
+
+            <a href="/citas">
+                Citas
+            </a>
+
+            <a href="/consultas">
+                Consultas
+            </a>
+
+            <a class="activo" href="/insertar_consulta">
+                Registrar consulta
+            </a>
+
+            <a href="/reportes">
+                Reportes
+            </a>
+
+        {% endif %}</nav>
+
+        <div class="inicio-sidebar-pie">
+            Rol: {{ session['rol'] }}
+        </div>
+
+    </aside>
+
+
+    <div class="inicio-principal">
+
+        <header class="inicio-topbar">
+
+            <div>
+                Registrar consulta
+            </div>
+
+            <div class="inicio-usuario">
+
+                <div>
+                    <strong>{{ session['nombre_usuario'] }}</strong>
+                    <span>{{ session['rol'] }}</span>
+                </div>
+
+                <form method="POST" action="/logout"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit">Cerrar sesión</button></form>
+
+            </div>
+
+        </header>
+
+
+        <main class="inicio-contenido">
+
+            <div class="pagina-encabezado">
+
+                <div>
+                    <h1>Registrar consulta</h1>
+                    <p>Ingresa la información de la consulta médica.</p>
+                </div>
+
+            </div>
+
+
+            <div class="formulario-contenedor">
+
+                <form action="/registra_consulta" method="POST">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                    <div class="formulario-grid">
+
+                        <div>
+                            <label>Cita</label>
+
+                            <select name="id_cita" required>
+
+                                <option value="">
+                                    Selecciona una cita
+                                </option>
+
+                                {% for cita in citas %}
+
+                                <option value="{{ cita[0] }}">
+                                    Cita {{ cita[0] }} -
+                                    {{ cita[2] }} {{ cita[3] }} -
+                                    {{ cita[4] }} {{ cita[5] }}
+                                </option>
+
+                                {% endfor %}
+
+                            </select>
+
+                        </div>
+
+
+                        <div>
+                            <label>Fecha de consulta</label>
+
+                            <input type="date"
+                                   name="fecha_consulta"
+                                   required>
+                        </div>
+
+
+                        <div>
+                            <label>Hora de inicio</label>
+
+                            <input type="time"
+                                   name="hora_inicio"
+                                   required>
+                        </div>
+
+
+                        <div>
+                            <label>Hora de fin</label>
+
+                            <input type="time"
+                                   name="hora_fin"
+                                   required>
+                        </div>
+
+
+                        <div>
+                            <label>Motivo de consulta</label>
+
+                            <input type="text"
+                                   name="motivo_consulta"
+                                   required>
+                        </div>
+
+
+                        <div>
+                            <label>Estatus</label>
+
+                            <select name="estatus" required>
+
+                                <option value="EN_PROCESO">
+                                    EN_PROCESO
+                                </option>
+
+                                
+
+                            </select>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="formulario-acciones">
+
+                        <a href="/consultas"
+                           class="boton-cancelar">
+                            Cancelar
+                        </a>
+
+                        <button type="submit"
+                                class="pagina-boton">
+                            Guardar consulta
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </main>
+
+    </div>
+
+</div>
+
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+
+<script src="{{ url_for('static', filename='js/validaciones_inline.js') }}" defer></script>
+</body>
+
+</html>

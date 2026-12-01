@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Citas</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/estilo.css') }}">
+</head>
+
+<body>
+
+<div class="inicio-shell">
+
+    <aside class="inicio-sidebar">
+
+        <div class="inicio-marca">
+            Sistema de Clínica
+        </div>
+
+        <nav class="inicio-menu">{% if session.get('rol')=='Secretaria' %}{% include 'menu_secretaria.html' %}{% else %}{% if session.get('rol')=='Administrador' %}{% include 'menu_admin.html' %}{% else %}
+
+            <a href="/">
+                Inicio
+            </a>
+
+            <a href="/pacientes">
+                Pacientes
+            </a>
+
+            <a class="activo" href="/citas">
+                Citas
+            </a>
+
+            {% if session['rol'] == 'Medico' %}
+
+            <a href="/consultas">
+                Consultas
+            </a>
+
+            <a href="/reportes">
+                Reportes
+            </a>
+
+            {% endif %}
+
+
+            {% if session['rol'] == 'Secretaria' %}
+
+            <a href="/insertar">
+                Registrar paciente
+            </a>
+
+            <a href="/insertar_cita">
+                Agendar cita
+            </a>
+
+            {% endif %}
+
+        {% endif %}{% endif %}</nav>
+
+        <div class="inicio-sidebar-pie">
+            Rol: {{ session['rol'] }}
+        </div>
+
+    </aside>
+
+
+    <div class="inicio-principal">
+
+        <header class="inicio-topbar">
+
+            <div>
+                Citas
+            </div>
+
+            <div class="inicio-usuario">
+
+                <div>
+                    <strong>{{ session['nombre_usuario'] }}</strong>
+                    <span>{{ session['rol'] }}</span>
+                </div>
+
+                <form method="POST" action="/logout"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit">Cerrar sesión</button></form>
+
+            </div>
+
+        </header>
+
+
+        <main class="inicio-contenido">
+
+            <div class="pagina-encabezado">
+
+                <div>
+                    <h1>Citas</h1>
+                    <p>Citas registradas en el sistema.</p>
+                </div>
+
+                {% if session['rol'] == 'Secretaria' %}
+
+                <a class="pagina-boton" href="/insertar_cita">
+                    Agendar cita
+                </a>
+
+                {% endif %}
+
+            </div>
+
+
+            
+{% if session.get('rol')=='Secretaria' %}
+
+<div class="secretaria-filtros">
+
+    <input id="secretariaBuscar"
+           type="search"
+           placeholder="Buscar registros..."
+           aria-label="Buscar registros">
+
+
+    <select id="secretariaFiltro" aria-label="Estado de cita">
+        <option value="">Todos los estados</option>
+        <option value="PROGRAMADA">Programadas</option>
+        <option value="EN PROCESO">En proceso</option>
+        <option value="ATENDIDA">Atendidas</option>
+        <option value="CANCELADA">Canceladas</option>
+    </select>
+
+</div>
+
+<p id="secretariaResultado"></p>
+
+{% endif %}
+<div class="tabla-contenedor">
+
+                <table class="tabla-sistema">
+
+                    <thead>
+
+                        <tr>
+                            <th>ID</th>
+                            <th>Fecha</th>
+                            <th>Hora</th>
+                            <th>Paciente</th>
+                            <th>Médico</th>
+                            <th>Motivo</th>
+                            <th>Estatus</th>{% if session['rol']=='Secretaria' %}<th>Acciones</th>{% endif %}
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for cita in citas|reverse %}
+
+                        <tr>
+
+                            <td>{{ cita[0] }}</td>
+
+                            <td>{{ cita[1] }}</td>
+
+                            <td>
+                                {{ cita[2] }} - {{ cita[3] }}
+                            </td>
+
+                            <td>
+                                {{ cita[6] }}
+                                {{ cita[7] }}
+                            </td>
+
+                            <td>
+                                {{ cita[8] }}
+                                {{ cita[9] }}
+                            </td>
+
+                            <td>
+                                {% if cita[4] %}
+                                    {{ cita[4] }}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+
+                            
+<td>
+    <span class="secretaria-estado {{ cita[5] }}" data-estado="{{ cita[5]|replace('_',' ') }}">
+        {{ cita[5]|replace('_',' ') }}
+    </span>
+</td>
+
+{% if session['rol']=='Secretaria' %}
+
+<td>
+
+    {% if cita[5]=='PROGRAMADA' %}
+
+        <a class="boton-editar"
+           href="/gestion/citas/{{ cita[0] }}">
+            Editar / cancelar
+        </a>
+
+    {% else %}
+
+        <span class="secretaria-solo-lectura">
+            No editable
+        </span>
+
+    {% endif %}
+
+</td>
+
+{% endif %}
+
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </main>
+
+    </div>
+
+</div>
+
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+
+
+{% if session.get('rol')=='Secretaria' %}
+<script>
+(function() {
+    const buscar=document.getElementById('secretariaBuscar');
+    const filtro=document.getElementById('secretariaFiltro');
+    const filas=document.querySelectorAll('.tabla-sistema tbody tr');
+
+    const normalizar=t=>t.toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g,'');
+
+    function filtrar() {
+        let visibles=0;
+
+        filas.forEach(fila=>{
+            const estado=fila.querySelector('[data-estado]');
+
+            const coincideTexto=normalizar(fila.textContent)
+                .includes(normalizar(buscar.value.trim()));
+
+            const coincideEstado=!filtro || !filtro.value ||
+                (estado && estado.dataset.estado===filtro.value);
+
+            const mostrar=coincideTexto && coincideEstado;
+
+            fila.style.display=mostrar?'':'none';
+
+            if(mostrar) visibles++;
+        });
+
+        document.getElementById('secretariaResultado').textContent=
+            visibles+' de '+filas.length+' registros mostrados';
+    }
+
+    buscar.addEventListener('input',filtrar);
+
+    if(filtro) filtro.addEventListener('change',filtrar);
+
+    filtrar();
+})();
+</script>
+{% endif %}
+<script src="{{ url_for('static', filename='js/validaciones_inline.js') }}" defer></script>
+</body>
+
+</html>

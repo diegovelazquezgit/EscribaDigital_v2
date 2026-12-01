@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Iniciar sesión</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/estilo.css') }}">
+</head>
+
+<body class="login-body">
+
+    <div class="login-contenedor">
+
+        <div class="login-tarjeta">
+
+            <div class="login-marca">
+                Sistema de Clínica
+            </div>
+
+            <h1>Iniciar sesión</h1>
+
+            <p class="login-texto">
+                Ingresa tus datos para acceder al sistema.
+            </p>
+
+            {% if error %}
+
+            <div class="login-error">
+                {{ error }}
+            </div>
+
+            {% endif %}
+
+            <form action="/iniciar_sesion" method="POST">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <div class="login-campo">
+
+                    <label>Usuario</label>
+
+                    <input type="text"
+                           name="nombre_usuario"
+                           required>
+
+                </div>
+
+                <div class="login-campo">
+
+                    <label>Contraseña</label>
+
+                    <input type="password"
+                           name="contrasena"
+                           required>
+
+                </div>
+
+                <button type="submit"
+                        class="login-boton">
+                    Iniciar sesión
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+<script src="{{ url_for('static', filename='js/validaciones_inline.js') }}" defer></script>
+</body>
+
+</html>
